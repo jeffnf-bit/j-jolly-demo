@@ -292,4 +292,69 @@ demoBookings=function(){
  };
 })();
 </script>
+
+<style>
+.jj-register-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px;margin:20px 0}
+.jj-register-card{border:1px solid #d9e6f0;background:white;border-radius:20px;padding:22px}
+.jj-register-card label{display:block;margin:12px 0}
+.jj-register-card input,.jj-register-card select,.jj-register-card textarea{width:100%;min-width:0}
+.jj-register-note{padding:13px;border-radius:12px;background:#fff8e9;color:#674b1a;margin:16px 0}
+.jj-register-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media(max-width:600px){.jj-register-card{padding:16px}.jj-register-actions .btn{flex:1 1 100%}}
+</style>
+<script>
+/* Registration UX prototype: no document data is sent to Github Pages or Supabase Storage. */
+function jjRegistration(){
+ demoNav();
+ demoRender('<div class="hero"><h1>Registrati su J-Jolly</h1><p>Due percorsi diversi: semplice per chi cerca aiuto, più dettagliato per chi offre servizi.</p></div>'+
+ '<div class="jj-register-layout">'+
+ '<section class="jj-register-card"><h2>Voglio trovare un professionista</h2><p>Crea un account cliente con email, Google o Apple.</p><button class="btn" onclick="jjClientRegistration()">Registrazione cliente</button></section>'+
+ '<section class="jj-register-card"><h2>Voglio lavorare con J-Jolly</h2><p>Compila la richiesta di candidatura e prepara i documenti per la verifica.</p><button class="btn" onclick="jjWorkerRegistration()">Registrazione lavoratore</button></section></div>'+
+ '<p class="muted">La registrazione social richiede l’attivazione dei provider nel backend. I profili e i documenti reali non vengono raccolti nella demo.</p>');
+}
+function jjClientRegistration(){
+ demoNav();
+ demoRender('<button class="btn alt" onclick="jjRegistration()">← Indietro</button><div class="jj-register-card"><h1>Registrazione cliente</h1><p>Usa il tuo account Google, Apple oppure email e password.</p>'+
+ '<div class="jj-register-actions"><button class="btn" onclick="jjStartOAuth(\'google\')">Continua con Google</button><button class="btn alt" onclick="jjStartOAuth(\'apple\')">Continua con Apple</button></div>'+
+ '<p class="muted">I pulsanti social aprono il servizio di autenticazione; funzionano soltanto dopo la configurazione e il collaudo Google/Apple in Supabase.</p>'+
+ '<label>Oppure registrati con email</label><button class="btn alt" onclick="connectReal()">Email e password</button>'+
+ '<p>Alla prima registrazione verranno richiesti nome, telefono e città; l’indirizzo completo sarà necessario soltanto per una prenotazione.</p></div>');
+}
+async function jjStartOAuth(provider){
+ if(!['google','apple'].includes(provider))return;
+ try{
+  if(!S.sb){await loadSupabaseLibrary();S.sb=window.supabase.createClient(URL,PUBLIC_KEY);}
+  const {error}=await S.sb.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});
+  if(error)throw error;
+ }catch(e){alert('Accesso '+provider+' non ancora disponibile: '+(e?.message||'controlla la configurazione del provider'));}
+}
+function jjWorkerRegistration(){
+ demoNav();
+ demoRender('<button class="btn alt" onclick="jjRegistration()">← Indietro</button>'+
+ '<div class="jj-register-card"><h1>Candidatura lavoratore</h1><p>Anteprima del modulo completo di verifica. Nessun dato viene inviato o salvato in questa versione.</p>'+
+ '<form id="jj-worker-application" onsubmit="event.preventDefault();alert(\'Questa è un’anteprima: la candidatura non viene inviata. Verrà attivata dopo l’archivio documentale protetto e le verifiche privacy.\')">'+
+ '<h2>1. Dati personali</h2><label>Nome e cognome<input autocomplete="name" required placeholder="Nome e cognome"></label>'+
+ '<label>Data di nascita<input type="date" required></label><label>Telefono<input type="tel" autocomplete="tel" required></label>'+
+ '<label>Email<input type="email" autocomplete="email" required></label>'+
+ '<label>Indirizzo di residenza<input autocomplete="street-address" required></label>'+
+ '<div class="jj-register-layout"><label>Città<input autocomplete="address-level2" required></label><label>CAP<input autocomplete="postal-code" required></label></div>'+
+ '<h2>2. Attività professionale</h2><label>Servizi offerti<select required><option value="">Scegli il servizio</option><option>Pulizie</option><option>Giardinaggio</option><option>Baby Care</option><option>Senior Care</option><option>Pet Care</option><option>Piccoli lavori</option></select></label>'+
+ '<label>Zona operativa<input placeholder="Città e provincia"></label><label>Esperienza e qualifiche<textarea rows="3"></textarea></label>'+
+ '<label>Tariffa indicativa €/ora<input type="number" min="1" step="0.5"></label>'+
+ '<h2>3. Documenti e verifica</h2><p class="jj-register-note"><strong>Caricamento non ancora attivo.</strong> Non selezionare né inserire documenti autentici in questa demo pubblica. I file dovranno essere conservati in un archivio privato accessibile solo al personale autorizzato.</p>'+
+ '<label>Documento di identità — caricamento futuro<input type="file" accept=".pdf,image/jpeg,image/png" disabled></label>'+
+ '<label>Eventuali attestati e qualifiche — caricamento futuro<input type="file" accept=".pdf,image/jpeg,image/png" disabled multiple></label>'+
+ '<label><input type="checkbox" style="width:auto" required> Ho letto l’avviso: questa è una candidatura dimostrativa e non sarà inviata.</label>'+
+ '<button class="btn" type="submit">Verifica modulo di prova</button></form>'+
+ '<p class="muted">Per l’attivazione reale serviranno informativa privacy, gestione consensi ove necessari, verifiche e approvazione amministrativa. Nessun lavoratore viene pubblicato automaticamente.</p></div>');
+}
+const jjOldDemoNav=demoNav;
+demoNav=function(){
+ jjOldDemoNav();
+ const nav=document.getElementById('nav');
+ if(nav&&!nav.querySelector('[data-jj-register]')){
+  const btn=document.createElement('button');btn.dataset.jjRegister='1';btn.textContent='Registrati';btn.onclick=jjRegistration;nav.appendChild(btn);
+ }
+};
+</script>
 </body></html>
