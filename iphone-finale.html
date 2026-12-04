@@ -261,4 +261,35 @@ demoBookings=function(){
  // Maps shown in client demo interface only; no worker profile exposure.
  card.appendChild(div);
 };
-</script></body></html>
+</script>
+<style>
+.jj-workers-preview{margin:24px 0 12px}
+.jj-workers-preview .jj-worker-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.jj-workers-preview .jj-worker-card{background:#fff;border:1px solid #dbe7f0;border-radius:16px;padding:18px;box-shadow:0 5px 16px #1736530c}
+.jj-workers-preview .jj-worker-avatar{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;font-size:23px;background:#eaf4fb;color:#125a9d;font-weight:800}
+.jj-workers-preview .jj-worker-card h3{margin:10px 0 4px}
+.jj-workers-preview .jj-worker-card p{margin:6px 0}
+.jj-workers-preview .jj-demo-label{font-size:13px;color:#64748b}
+@media(max-width:550px){.jj-workers-preview .jj-worker-grid{grid-template-columns:1fr}.jj-workers-preview .jj-worker-card{padding:16px}}
+</style>
+<script>
+/* Worker preview in service pages only. Demo profiles are simulated; real booking still requires date and availability. */
+(function(){
+ const previousChoose=demoChoose;
+ demoChoose=function(service){
+   previousChoose(service);
+   const screen=document.getElementById('screen');
+   if(!screen)return;
+   const block=document.createElement('section');
+   block.className='jj-workers-preview';
+   block.setAttribute('aria-label','Professionisti di esempio');
+   const profiles=(typeof demoPeople!=='undefined'?demoPeople:[]).slice(0,6);
+   const escapeHTML=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+   block.innerHTML='<h2>Conosci i professionisti</h2><p class="jj-demo-label">Profili dimostrativi: foto, recensioni e disponibilità reali saranno visibili dopo la verifica dei lavoratori.</p><div class="jj-worker-grid">'+profiles.map((p,i)=>
+     '<article class="jj-worker-card"><div class="jj-worker-avatar" aria-hidden="true">'+escapeHTML(p.name?.slice(0,1)||'J')+'</div><h3>'+escapeHTML(p.name)+'</h3><p>'+escapeHTML(p.tag)+'</p><p>Zona: '+escapeHTML(p.zone)+'</p><p>Valutazione di esempio: '+escapeHTML(p.rating)+' ★</p><p><strong>Da '+escapeHTML(p.rate)+' €/ora</strong> · prezzo simulato</p><button type="button" class="btn alt" onclick="demoCalendar()">Scegli data e disponibilità</button></article>'
+   ).join('')+'</div>';
+   screen.appendChild(block);
+ };
+})();
+</script>
+</body></html>
