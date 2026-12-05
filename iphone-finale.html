@@ -333,6 +333,47 @@ async function jjStartOAuth(provider){
   if(error)throw error;
  }catch(e){alert('Accesso '+provider+' non ancora disponibile: '+(e?.message||'controlla la configurazione del provider'));}
 }
+function jjApplicationSteps(){
+ const form=document.getElementById('jj-worker-application');
+ const steps=[];
+ let group;
+ for(const node of Array.from(form.children)){
+   if(node.tagName==='H2'){
+     group=document.createElement('fieldset');
+     const legend=document.createElement('legend');
+     legend.textContent=node.textContent;
+     group.append(legend);
+     node.replaceWith(group);
+     steps.push(group);
+   }else if(group){group.append(node);}
+ }
+ function show(index){
+   steps.forEach((step,i)=>{step.hidden=i!==index;step.disabled=i!==index;});
+   const legend=steps[index].querySelector('legend');
+   legend.tabIndex=-1;
+   legend.focus();
+ }
+ steps.forEach((step,i)=>{
+   function button(label,action){
+     const control=document.createElement('button');
+     control.type='button';
+     control.className='btn alt';
+     control.textContent=label;
+     control.onclick=action;
+     step.append(control);
+   }
+   if(i)button('Indietro',()=>show(i-1));
+   if(i+1<steps.length)button('Continua',()=>{if(form.reportValidity())show(i+1);});
+ });
+ form.addEventListener('keydown',event=>{
+   if(event.key==='Enter' && event.target.tagName==='INPUT' && steps.at(-1).hidden){
+     event.preventDefault();
+     const current=steps.findIndex(step=>!step.hidden);
+     if(form.reportValidity())show(current+1);
+   }
+ });
+ show(0);
+}
 function jjWorkerRegistration(){
  demoNav();
  demoRender('<button class="btn alt" onclick="jjRegistration()">← Indietro</button>'+
@@ -352,6 +393,7 @@ function jjWorkerRegistration(){
  '<label><input type="checkbox" style="width:auto" required> Ho letto l’avviso: questa è una candidatura dimostrativa e non sarà inviata.</label>'+
  '<button class="btn" type="submit">Verifica modulo di prova</button></form>'+
  '<p class="muted">Per l’attivazione reale serviranno informativa privacy, gestione consensi ove necessari, verifiche e approvazione amministrativa. Nessun lavoratore viene pubblicato automaticamente.</p></div>');
+ jjApplicationSteps();
 }
 const jjOldDemoNav=demoNav;
 demoNav=function(){
