@@ -138,6 +138,7 @@ function demoNav(){el('nav').innerHTML='<button onclick="demoHome()">Esplora</bu
 function demoHome(){demoNav();demo.mode='client';demoRender(`
 <section class="hero"><span class="demo-pill">ANTEPRIMA INTERATTIVA · NESSUN PAGAMENTO</span><h1>Più tempo per ciò che ami.<br>Al resto pensiamo insieme.</h1><p>Trova aiuto per la casa e la famiglia in pochi passaggi. Scegli il servizio, quando ti serve e la persona giusta.</p>
 <div class="quick-search"><input id="demo-search" aria-label="Cerca un servizio" placeholder="Di cosa hai bisogno?" onkeydown="if(event.key==='Enter')demoSearch()"><button class="btn" onclick="demoSearch()">Cerca</button></div>
+<button type="button" class="btn" style="background:#087448;color:white;min-height:44px;margin-top:12px" onclick="jjWorkerRegistration()">Inizia a lavorare vicino a te</button>
 <div class="feature-strip"><span>✓ Scelta semplice</span><span>✓ Privacy dell'indirizzo</span><span>✓ Prenotazioni guidate</span></div></section>
 <div class="intro-row"><div><div class="eyebrow">Scopri J-Jolly</div><h2>Come possiamo aiutarti?</h2></div><span class="pill">6 categorie</span></div>
 <div class="premium-categories">${demoServices.map(s=>`<button class="service-tile" onclick="demoChoose('${s[0]}')">${ico(s[0])}<div class="service-copy"><strong>${s[1]}</strong><small>${s[2]}</small></div></button>`).join('')}</div>
