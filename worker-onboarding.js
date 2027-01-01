@@ -175,23 +175,25 @@ window.jjAdminWorkerApplications=async function(){
  const cards=rows.map(a=>'<div class="card"><h2>'+esc(a.legal_name)+'</h2><p>'+esc(a.city)+' · '+esc(a.phone)+'</p>'+
  '<p>Servizi: '+esc((a.offered_services||[]).join(', '))+'</p>'+
  '<p>'+esc(a.experience||'')+'</p>'+
- '<button class="btn alt" onclick="jjDownloadWorkerFile('+JSON.stringify(a.identity_path)+')">Scarica documento identità</button>'+
- (a.qualifications_path?'<button class="btn alt" onclick="jjDownloadWorkerFile('+JSON.stringify(a.qualifications_path)+')">Scarica qualifiche</button>':'')+
+ '<button class="btn alt" data-jj-file="'+esc(a.identity_path||'')+'">Scarica documento identità</button>'+
+ (a.qualifications_path?'<button class="btn alt" data-jj-file="'+esc(a.qualifications_path)+'">Scarica qualifiche</button>':'')+
  '<label>Motivazione (facoltativa)<input id="wa-admin-note-'+esc(a.user_id)+'" maxlength="1000"></label>'+
- '<button class="btn" onclick="jjReviewWorker('+JSON.stringify(a.user_id)+',true)">Approva</button>'+
- '<button class="btn red" onclick="jjReviewWorker('+JSON.stringify(a.user_id)+',false)">Rifiuta</button></div>').join('');
+ '<button class="btn" data-jj-user="'+esc(a.user_id)+'" data-jj-approve="1">Approva</button>'+
+ '<button class="btn red" data-jj-user="'+esc(a.user_id)+'" data-jj-approve="0">Rifiuta</button></div>').join('');
  wrap('<h1>Verifica candidature lavoratori</h1><p class="alert">Documenti riservati: non condividere fuori dai canali autorizzati.</p>'+
  (cards||'<div class="card">Non ci sono candidature in attesa.</div>')+
  '<button class="btn alt" onclick="go(\'discover\')">Torna all’app</button>');
+ q('screen').querySelectorAll('[data-jj-file]').forEach(b=>b.onclick=()=>window.jjDownloadWorkerFile(b.dataset.jjFile));
+ q('screen').querySelectorAll('[data-jj-user]').forEach(b=>b.onclick=()=>window.jjReviewWorker(b.dataset.jjUser,b.dataset.jjApprove==='1'));
 };
 window.jjDownloadWorkerFile=async function(path){
  if(S.profile?.role!=='admin' || !path){msg('Operazione non autorizzata',true);return;}
  const r=await S.sb.storage.from(BUCKET).download(path);
  if(r.error){msg(r.error.message,true);return;}
- const url=URL.createObjectURL(r.data);
+ const url=window.URL.createObjectURL(r.data);
  const a=document.createElement('a');
  a.href=url;a.download=path.split('/').pop();document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),20000);
+ setTimeout(()=>window.URL.revokeObjectURL(url),20000);
 };
 window.jjReviewWorker=async function(uid,approved){
  if(S.profile?.role!=='admin')return;
