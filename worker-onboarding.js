@@ -34,6 +34,7 @@ function maybeAdminNav(){
  }
 }
 const originalNav=window.nav;
+const originalWorker=window.worker;
 if(typeof originalNav==='function'){
  window.nav=function(){originalNav();maybeAdminNav();};
 }
@@ -68,6 +69,11 @@ window.worker=async function(){
  const info='<div class="alert"><strong>Ambiente di prova.</strong> Le informazioni inserite vengono conservate in Supabase. '+
    'Non inserire dati o documenti autentici finché non è stata approvata e pubblicata l’informativa sul trattamento dei dati personali.</div>';
  if(review){
+   if(status==='approved' && typeof originalWorker==='function'){
+     await originalWorker();
+     q('screen')?.insertAdjacentHTML('afterbegin','<div class="card ok">Candidatura approvata. Puoi gestire tariffe, categorie e disponibilità. Il profilo è visibile quando imposti la disponibilità attiva.</div>');
+     return;
+   }
    wrap('<h1>Area lavoratore</h1>'+info+'<div class="card"><h2>Stato: '+esc(status)+'</h2><p>'+resultMessage+'</p>'+
    '<p>Nome: '+esc(d.legal_name)+'</p><p>Città: '+esc(d.city)+'</p>'+
    '<p>Documento identità: '+(d.identity_path?'caricato':'mancante')+'</p>'+
@@ -156,6 +162,7 @@ window.jjSubmitWorkerApplication=async function(ev){
   if(Object.keys(patch).length){
    const r=await S.sb.from('worker_applications').update(patch).eq('user_id',S.user.id).eq('status','draft');
    if(r.error)throw r.error;
+   activeApplication={...(activeApplication||{}),...patch};
   }
   if(!identity && !activeApplication?.identity_path)throw new Error('Allega un documento di identità');
   const r=await S.sb.rpc('submit_worker_application');
