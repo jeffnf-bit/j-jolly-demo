@@ -15,4 +15,13 @@ for(const token of ['async function resetPassword()', 'async function updatePass
 }
 assert.ok(!/sb_secret_|service_role\s*[:=]/i.test(html), 'Possible private Supabase key in public HTML');
 assert.ok(html.includes('Nessun dato viene inviato') || html.includes('candidatura non viene inviata'), 'Document collection must remain disabled before secure onboarding');
-console.log('PASS: '+scripts.length+' script blocks parsed; six services and auth guardrails present. No browser integration test performed.');
+const onboarding = fs.readFileSync('worker-onboarding.js','utf8');
+new vm.Script(onboarding,{filename:'worker-onboarding.js'});
+assert.ok(html.includes('src="worker-onboarding.js"'), 'Worker registration script must be connected to the app');
+assert.ok(onboarding.includes("storage.from(BUCKET).upload"), 'Worker document upload must target private storage');
+assert.ok(onboarding.includes("rpc('submit_worker_application')"), 'Worker application must submit via the secure RPC');
+assert.ok(onboarding.includes("rpc('review_worker_application'"), 'Administrative approval endpoint missing');
+assert.ok(onboarding.includes("privacy-lavoratori.html"), 'Worker privacy notice link missing');
+const notice = fs.readFileSync('privacy-lavoratori.html','utf8');
+assert.ok(notice.includes('BOZZA NON VALIDA'), 'Do not publish without a real privacy notice');
+console.log('PASS: '+scripts.length+' inline scripts plus worker onboarding parsed; services, upload logic and privacy warning present. Browser/auth/storage E2E tests still required.');
