@@ -176,6 +176,20 @@ async function loadSupabaseLibrary(){
 }
 async function connectReal(){el('nav').innerHTML='';el('screen').innerHTML='<div class="card"><h2>Collegamento Supabase...</h2><p>La modalità di prova rimane sempre disponibile.</p><button class="btn alt" onclick="demoHome()">Torna alla demo</button></div>';try{const wait=()=>new Promise((_,reject)=>setTimeout(()=>reject(new Error('Tempo di attesa scaduto')),8000));await Promise.race([loadSupabaseLibrary().then(init),wait()])}catch(e){el('screen').innerHTML='<div class="card"><h2>Collegamento non disponibile</h2><p>'+String(e.message).replace(/[<>]/g,'')+'</p><button class="btn" onclick="demoHome()">Apri la demo</button></div>'}}
 demoHome();
+// Riprendi l'autenticazione dopo il redirect OAuth invece di tornare alla sola demo.
+// L'accesso vero resta separato dall'anteprima pubblica.
+(function jjResumeAuthRedirect(){
+ const params=new URLSearchParams(location.search);
+ const returned=params.has('code') || params.has('error') || /(?:^|&)access_token=/.test(location.hash.slice(1));
+ if(returned){
+  if(params.has('error')){
+   const message=params.get('error_description') || 'Accesso non riuscito';
+   demoRender('<div class="card error"><h2>Accesso non riuscito</h2><p>'+safe(message)+'</p><button class="btn alt" onclick="demoHome()">Torna alla Home</button></div>');
+  }else{
+   connectReal();
+  }
+ }
+})();
 </script>
 <style>
 .service-photo{width:100%;height:240px;object-fit:cover;border-radius:22px;display:block;background:#e6eef4}
@@ -329,10 +343,17 @@ async function jjStartOAuth(provider){
   if(error)throw error;
  }catch(e){alert('Accesso '+provider+' non ancora disponibile: '+(e?.message||'controlla la configurazione del provider'));}
 }
+function jjStartWorkerOnboarding(){
+ S.view='worker';
+ return connectReal();
+}
 function jjWorkerRegistration(){
  demoNav();
  demoRender('<button class="btn alt" onclick="jjRegistration()">← Indietro</button>'+
- '<div class="jj-register-card"><h1>Candidatura lavoratore</h1><p>Anteprima del modulo completo di verifica. Nessun dato viene inviato o salvato in questa versione.</p>'+
+ '<div class="jj-register-card"><h1>Candidatura lavoratore</h1><p>La candidatura completa è ancora in preparazione. Puoi già creare un account di prova e configurare il profilo professionale nel database.</p>'+
+ '<button class="btn" type="button" onclick="jjStartWorkerOnboarding()">Crea account e configura il profilo lavoratore</button>'+
+ '<p class="muted">Dopo la registrazione e la verifica email, apri la sezione Lavoratore. Nessun profilo è pubblicato prima dell’approvazione. Non inviare documenti autentici.</p>'+
+ '<h2>Anteprima dei dati richiesti per la candidatura definitiva</h2>'+
  '<form id="jj-worker-application" onsubmit="event.preventDefault();alert(\'Questa è un’anteprima: la candidatura non viene inviata. Verrà attivata dopo l’archivio documentale protetto e le verifiche privacy.\')">'+
  '<h2>1. Dati personali</h2><label>Nome e cognome<input autocomplete="name" required placeholder="Nome e cognome"></label>'+
  '<label>Data di nascita<input type="date" required></label><label>Telefono<input type="tel" autocomplete="tel" required></label>'+
